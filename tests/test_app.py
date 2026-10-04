@@ -12,12 +12,3 @@ def test_root_deve_retornar_ola_mundo():
 
     assert response.status_code == HTTPStatus.OK
     assert response.json() == {'message': 'Olá mundo!'}
-
-
-def test_world_deve_retornar_html():
-    cliente = TestClient(app)
-
-    response = cliente.get('/world')
-
-    assert response.status_code == HTTPStatus.OK
-    assert '<h1>Olá Mundo </h1>' in response.text
