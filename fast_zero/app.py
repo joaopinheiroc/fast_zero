@@ -12,16 +12,11 @@ from fast_zero.schemas import Message, UserList, UserPublic, UserSchema
 app = FastAPI(title='Aprendendo FastAPI')
 
 
-@app.get('/', status_code=HTTPStatus.OK, response_model=Message)
-def read_root():
-    return {'message': 'Olá mundo!'}
-
-
 @app.post('/users/', status_code=HTTPStatus.CREATED, response_model=UserPublic)
 def create_user(user: UserSchema, session=Depends(get_session)):
     db_user = session.scalar(
         select(User).where(
-            (User.username == user.username or (User.email == user.email))
+            (User.username == user.username) | (User.email == user.email)
         )
     )
 
@@ -37,18 +32,23 @@ def create_user(user: UserSchema, session=Depends(get_session)):
                 status_code=HTTPStatus.CONFLICT,
                 detail='Email already exists',
             )
+    try:
+        db_user = User(
+            username=user.username,
+            email=user.email,
+            password=user.password,
+        )
 
-    db_user = User(
-        username=user.username,
-        email=user.email,
-        password=user.password,
-    )
+        session.add(db_user)
+        session.commit()
+        session.refresh(db_user)
 
-    session.add(db_user)
-    session.commit()
-    session.refresh(db_user)
-
-    return db_user
+        return db_user
+    except IntegrityError:
+        raise HTTPException(
+            status_code=HTTPStatus.CONFLICT,
+            detail='Username or Email already exists',
+        )
 
 
 @app.get('/users/', status_code=HTTPStatus.OK, response_model=UserList)
@@ -57,6 +57,18 @@ def read_users(
 ):
     users = session.scalars(select(User).limit(limit).offset(offset))
     return {'users': users}
+
+
+@app.get('/users/{user_id}', response_model=UserPublic)
+def read_user_by_id(user_id: int, session: Session = Depends(get_session)):
+    db_user = session.scalar(select(User).where(User.id == user_id))
+
+    if not db_user:
+        raise HTTPException(
+            status_code=HTTPStatus.NOT_FOUND, detail='User not found'
+        )
+
+    return db_user
 
 
 @app.put(

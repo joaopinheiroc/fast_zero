@@ -3,13 +3,6 @@ from http import HTTPStatus
 from fast_zero.schemas import UserPublic
 
 
-def test_root_deve_retornar_ola_mundo(client):
-    response = client.get('/')
-
-    assert response.status_code == HTTPStatus.OK
-    assert response.json() == {'message': 'Olá mundo!'}
-
-
 def test_create_user(client):
 
     response = client.post(
@@ -69,6 +62,26 @@ def test_delete_user(client, user):
     assert response.json() == {'message': 'User deleted'}
 
 
+def test_delete_should_return_not_found(client):
+    response = client.delete('/users/999')
+
+    assert response.status_code == HTTPStatus.NOT_FOUND
+    assert response.json() == {'detail': 'User not found'}
+
+
+def test_update_user_should_return_not_found__exercicio(client):
+    response = client.put(
+        '/users/999',
+        json={
+            'username': 'joao',
+            'email': 'joao@example.com',
+            'password': 'mynewpassword',
+        },
+    )
+    assert response.status_code == HTTPStatus.NOT_FOUND
+    assert response.json() == {'detail': 'User not found'}
+
+
 def test_update_integrity_error(client, user):
     client.post(
         '/users',
@@ -89,3 +102,40 @@ def test_update_integrity_error(client, user):
     )
     assert response.status_code == HTTPStatus.CONFLICT
     assert response.json() == {'detail': 'Username or Email already exists'}
+
+
+def test_create_user_should_return_409_username_exists_exercicio(client, user):
+    response = client.post(
+        '/users/',
+        json={
+            'username': user.username,
+            'email': 'test@example.com',
+            'password': 'secret',
+        },
+    )
+    assert response.status_code == HTTPStatus.CONFLICT
+    assert response.json() == {'detail': 'Username already exists'}
+
+
+def test_create_user_should_return_409_email_exists_exercicio(client, user):
+    response = client.post(
+        '/users/',
+        json={
+            'username': 'test',
+            'email': user.email,
+            'password': 'secret',
+        },
+    )
+    assert response.status_code == HTTPStatus.CONFLICT
+    assert response.json() == {'detail': 'Email already exists'}
+
+
+def test_get_user_by_id(client, user):
+    response = client.get(f'/users/{user.id}')
+
+    assert response.status_code == HTTPStatus.OK
+    assert response.json() == {
+        'username': user.username,
+        'email': user.email,
+        'id': user.id,
+    }
