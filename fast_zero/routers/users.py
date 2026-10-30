@@ -76,8 +76,7 @@ async def read_users(
 
 @router.get('/{user_id}', response_model=UserPublic)
 async def read_user_by_id(user_id: int, session: Session):
-    db_user = await session.scalar(
-        select(User).where(User.id == user_id))
+    db_user = await session.scalar(select(User).where(User.id == user_id))
 
     if not db_user:
         raise HTTPException(
