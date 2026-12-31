@@ -5,4 +5,4 @@ set -e
 uv run --no-sync alembic upgrade head
 
 # Inicia a aplicação
-exec uv run --no-sync uvicorn --host 0.0.0.0 --port 8000 fast_zero.app:app
+exec uv run --no-sync uvicorn --host 0.0.0.0 --port "${PORT:-8000}" fast_zero.app:app
