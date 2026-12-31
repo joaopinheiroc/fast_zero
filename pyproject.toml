@@ -18,6 +18,7 @@ dependencies = [
     "tzdata>=2026.5",
     "aiosqlite>=0.22.1",
     "psycopg[binary]>=3.3.10",
+    "scalar-fastapi>=1.15.0",
 ]
 
 

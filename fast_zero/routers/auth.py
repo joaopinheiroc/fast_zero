@@ -16,13 +16,13 @@ from fast_zero.security import (
     verify_password,
 )
 
-router = APIRouter(prefix='/auth', tags=['auth'])
+router = APIRouter(prefix='/auth', tags=['Autenticação'])
 
 Session = Annotated[AsyncSession, Depends(get_session)]
 OAuth2Form = Annotated[OAuth2PasswordRequestForm, Depends()]
 
 
-@router.post('/token', response_model=TokenPair)
+@router.post('/token', response_model=TokenPair, summary='Entrar')
 async def login_for_access_token(
     form_data: OAuth2Form,
     session: Session,
@@ -51,7 +51,9 @@ async def login_for_access_token(
     }
 
 
-@router.post('/refresh_token', response_model=Token)
+@router.post(
+    '/refresh_token', response_model=Token, summary='Renovar o acesso'
+)
 async def refresh_access_token(
     user: Annotated[User, Depends(get_user_from_refresh_token)],
 ):
