@@ -101,6 +101,15 @@ def token(client, user):
 
 
 @pytest.fixture
+def refresh_token(client, user):
+    response = client.post(
+        '/auth/token',
+        data={'username': user.email, 'password': user.clean_password},
+    )
+    return response.json()['refresh_token']
+
+
+@pytest.fixture
 def settings():
     return Settings()
 

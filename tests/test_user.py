@@ -51,6 +51,27 @@ def test_update_user(client, user, token):
     }
 
 
+def test_login_with_new_password_after_update(client, user, token):
+    new_password = 'mynewpassword'
+    client.put(
+        f'/users/{user.id}',
+        headers={'Authorization': f'Bearer {token}'},
+        json={
+            'username': user.username,
+            'email': user.email,
+            'password': new_password,
+        },
+    )
+
+    response = client.post(
+        '/auth/token',
+        data={'username': user.email, 'password': new_password},
+    )
+
+    assert response.status_code == HTTPStatus.OK
+    assert 'access_token' in response.json()
+
+
 def test_delete_user(client, user, token):
     response = client.delete(
         f'/users/{user.id}',
@@ -110,8 +131,17 @@ def test_create_user_should_return_409_email_exists_exercicio(client, user):
     assert response.json() == {'detail': 'Email already exists'}
 
 
-def test_get_user_by_id(client, user):
+def test_get_user_by_id_without_token(client, user):
     response = client.get(f'/users/{user.id}')
+
+    assert response.status_code == HTTPStatus.UNAUTHORIZED
+    assert response.json() == {'detail': 'Not authenticated'}
+
+
+def test_get_user_by_id(client, user, token):
+    response = client.get(
+        f'/users/{user.id}', headers={'Authorization': f'Bearer {token}'}
+    )
 
     assert response.status_code == HTTPStatus.OK
     assert response.json() == {

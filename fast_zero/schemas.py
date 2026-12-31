@@ -30,6 +30,14 @@ class Token(BaseModel):
     token_type: str
 
 
+class TokenPair(Token):
+    refresh_token: str
+
+
+class RefreshTokenRequest(BaseModel):
+    refresh_token: str
+
+
 class FilterPage(BaseModel):
     offset: int = Field(ge=0, default=0)
     limit: int = Field(ge=0, default=10)

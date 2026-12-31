@@ -75,7 +75,11 @@ async def read_users(
 
 
 @router.get('/{user_id}', response_model=UserPublic)
-async def read_user_by_id(user_id: int, session: Session):
+async def read_user_by_id(
+    user_id: int,
+    session: Session,
+    current_user: CurrentUser,
+):
     db_user = await session.scalar(select(User).where(User.id == user_id))
 
     if not db_user:
@@ -100,7 +104,7 @@ async def update_user(
 
     current_user.username = user.username
     current_user.email = user.email
-    current_user.password = user.password
+    current_user.password = get_password_hash(user.password)
 
     try:
         session.add(current_user)
