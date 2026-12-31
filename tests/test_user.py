@@ -131,8 +131,17 @@ def test_create_user_should_return_409_email_exists_exercicio(client, user):
     assert response.json() == {'detail': 'Email already exists'}
 
 
-def test_get_user_by_id(client, user):
+def test_get_user_by_id_without_token(client, user):
     response = client.get(f'/users/{user.id}')
+
+    assert response.status_code == HTTPStatus.UNAUTHORIZED
+    assert response.json() == {'detail': 'Not authenticated'}
+
+
+def test_get_user_by_id(client, user, token):
+    response = client.get(
+        f'/users/{user.id}', headers={'Authorization': f'Bearer {token}'}
+    )
 
     assert response.status_code == HTTPStatus.OK
     assert response.json() == {

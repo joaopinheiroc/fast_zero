@@ -75,7 +75,11 @@ async def read_users(
 
 
 @router.get('/{user_id}', response_model=UserPublic)
-async def read_user_by_id(user_id: int, session: Session):
+async def read_user_by_id(
+    user_id: int,
+    session: Session,
+    current_user: CurrentUser,
+):
     db_user = await session.scalar(select(User).where(User.id == user_id))
 
     if not db_user:
