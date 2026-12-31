@@ -13,16 +13,19 @@ class UserSchema(BaseModel):
     password: str
 
 
-class UserPublic(BaseModel):
-    username: str
-    email: str
+class UserSummary(BaseModel):
     id: int
+    username: str
 
     model_config = ConfigDict(from_attributes=True)
 
 
+class UserPublic(UserSummary):
+    email: str
+
+
 class UserList(BaseModel):
-    users: list[UserPublic]
+    users: list[UserSummary]
 
 
 class Token(BaseModel):

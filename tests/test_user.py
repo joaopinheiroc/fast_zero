@@ -1,7 +1,5 @@
 from http import HTTPStatus
 
-from fast_zero.schemas import UserPublic
-
 
 def test_create_user(client):
 
@@ -21,15 +19,15 @@ def test_create_user(client):
     }
 
 
-def test_read_users(client, user, token):
-
-    user_schema = UserPublic.model_validate(user).model_dump()
+def test_read_users_does_not_expose_emails(client, user, token):
     response = client.get(
         '/users/', headers={'Authorization': f'Bearer {token}'}
     )
 
     assert response.status_code == HTTPStatus.OK
-    assert response.json() == {'users': [user_schema]}
+    assert response.json() == {
+        'users': [{'id': user.id, 'username': user.username}]
+    }
 
 
 def test_update_user(client, user, token):
@@ -138,7 +136,20 @@ def test_get_user_by_id_without_token(client, user):
     assert response.json() == {'detail': 'Not authenticated'}
 
 
-def test_get_user_by_id(client, user, token):
+def test_get_other_user_by_id_does_not_expose_email(client, other_user, token):
+    response = client.get(
+        f'/users/{other_user.id}',
+        headers={'Authorization': f'Bearer {token}'},
+    )
+
+    assert response.status_code == HTTPStatus.OK
+    assert response.json() == {
+        'id': other_user.id,
+        'username': other_user.username,
+    }
+
+
+def test_get_own_user_by_id(client, user, token):
     response = client.get(
         f'/users/{user.id}', headers={'Authorization': f'Bearer {token}'}
     )
