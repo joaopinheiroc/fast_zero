@@ -8,10 +8,11 @@ from sqlalchemy.ext.asyncio import AsyncSession
 
 from fast_zero.database import get_session
 from fast_zero.models import User
-from fast_zero.schemas import Token
+from fast_zero.schemas import Token, TokenPair
 from fast_zero.security import (
     create_access_token,
-    get_current_user,
+    create_refresh_token,
+    get_user_from_refresh_token,
     verify_password,
 )
 
@@ -21,7 +22,7 @@ Session = Annotated[AsyncSession, Depends(get_session)]
 OAuth2Form = Annotated[OAuth2PasswordRequestForm, Depends()]
 
 
-@router.post('/token', response_model=Token)
+@router.post('/token', response_model=TokenPair)
 async def login_for_access_token(
     form_data: OAuth2Form,
     session: Session,
@@ -41,14 +42,19 @@ async def login_for_access_token(
             status_code=HTTPStatus.UNAUTHORIZED,
             detail='Incorrect email or Password',
         )
-    access_token = create_access_token({'sub': user.email})
-    return {'access_token': access_token, 'token_type': 'Bearer'}
+
+    data = {'sub': str(user.id)}
+    return {
+        'access_token': create_access_token(data),
+        'refresh_token': create_refresh_token(data),
+        'token_type': 'Bearer',
+    }
 
 
 @router.post('/refresh_token', response_model=Token)
 async def refresh_access_token(
-    user: Annotated[User, Depends(get_current_user)],
+    user: Annotated[User, Depends(get_user_from_refresh_token)],
 ):
-    new_access_token = create_access_token(data={'sub': user.email})
+    new_access_token = create_access_token(data={'sub': str(user.id)})
 
     return {'access_token': new_access_token, 'token_type': 'Bearer'}
