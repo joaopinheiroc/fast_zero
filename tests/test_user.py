@@ -51,6 +51,27 @@ def test_update_user(client, user, token):
     }
 
 
+def test_login_with_new_password_after_update(client, user, token):
+    new_password = 'mynewpassword'
+    client.put(
+        f'/users/{user.id}',
+        headers={'Authorization': f'Bearer {token}'},
+        json={
+            'username': user.username,
+            'email': user.email,
+            'password': new_password,
+        },
+    )
+
+    response = client.post(
+        '/auth/token',
+        data={'username': user.email, 'password': new_password},
+    )
+
+    assert response.status_code == HTTPStatus.OK
+    assert 'access_token' in response.json()
+
+
 def test_delete_user(client, user, token):
     response = client.delete(
         f'/users/{user.id}',
