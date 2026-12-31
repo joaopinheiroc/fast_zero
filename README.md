@@ -2,6 +2,8 @@
 
 API REST de lista de tarefas, com cadastro de usuários e autenticação JWT. Cada usuário gerencia apenas as próprias tarefas.
 
+**Demo:** https://fast-zero-api.onrender.com/docs (a primeira resposta pode levar cerca de 1 minuto)
+
 **Tecnologias:** Python 3.15, FastAPI, Pydantic, SQLAlchemy (assíncrono), Alembic, PostgreSQL, pytest, Docker e GitHub Actions.
 
 ## Arquitetura
