@@ -14,6 +14,7 @@ from fast_zero.schemas import (
     UserList,
     UserPublic,
     UserSchema,
+    UserSummary,
 )
 from fast_zero.security import get_current_user, get_password_hash
 
@@ -74,7 +75,7 @@ async def read_users(
     return {'users': users}
 
 
-@router.get('/{user_id}', response_model=UserPublic)
+@router.get('/{user_id}', response_model=UserPublic | UserSummary)
 async def read_user_by_id(
     user_id: int,
     session: Session,
@@ -87,7 +88,10 @@ async def read_user_by_id(
             status_code=HTTPStatus.NOT_FOUND, detail='User not found'
         )
 
-    return db_user
+    if db_user.id == current_user.id:
+        return UserPublic.model_validate(db_user)
+
+    return UserSummary.model_validate(db_user)
 
 
 @router.put('/{user_id}', status_code=HTTPStatus.OK, response_model=UserPublic)
