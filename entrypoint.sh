@@ -1,4 +1,5 @@
 #!/bin/sh
+set -e
 
 # Executa as migrações do banco de dados
 uv run --no-sync alembic upgrade head
