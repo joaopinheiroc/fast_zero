@@ -18,13 +18,18 @@ from fast_zero.schemas import (
 )
 from fast_zero.security import get_current_user, get_password_hash
 
-router = APIRouter(prefix='/users', tags=['users'])
+router = APIRouter(prefix='/users', tags=['Usuários'])
 
 Session = Annotated[AsyncSession, Depends(get_session)]
 CurrentUser = Annotated[User, Depends(get_current_user)]
 
 
-@router.post('/', status_code=HTTPStatus.CREATED, response_model=UserPublic)
+@router.post(
+    '/',
+    status_code=HTTPStatus.CREATED,
+    response_model=UserPublic,
+    summary='Criar conta',
+)
 async def create_user(user: UserSchema, session: Session):
     db_user = await session.scalar(
         select(User).where(
@@ -63,7 +68,12 @@ async def create_user(user: UserSchema, session: Session):
         )
 
 
-@router.get('/', status_code=HTTPStatus.OK, response_model=UserList)
+@router.get(
+    '/',
+    status_code=HTTPStatus.OK,
+    response_model=UserList,
+    summary='Listar usuários',
+)
 async def read_users(
     session: Session,
     current_user: CurrentUser,
@@ -75,7 +85,11 @@ async def read_users(
     return {'users': users}
 
 
-@router.get('/{user_id}', response_model=UserPublic | UserSummary)
+@router.get(
+    '/{user_id}',
+    response_model=UserPublic | UserSummary,
+    summary='Buscar usuário',
+)
 async def read_user_by_id(
     user_id: int,
     session: Session,
@@ -94,7 +108,12 @@ async def read_user_by_id(
     return UserSummary.model_validate(db_user)
 
 
-@router.put('/{user_id}', status_code=HTTPStatus.OK, response_model=UserPublic)
+@router.put(
+    '/{user_id}',
+    status_code=HTTPStatus.OK,
+    response_model=UserPublic,
+    summary='Atualizar a própria conta',
+)
 async def update_user(
     user_id: int,
     user: UserSchema,
@@ -123,7 +142,12 @@ async def update_user(
         )
 
 
-@router.delete('/{user_id}', status_code=HTTPStatus.OK, response_model=Message)
+@router.delete(
+    '/{user_id}',
+    status_code=HTTPStatus.OK,
+    response_model=Message,
+    summary='Apagar a própria conta',
+)
 async def delete_user(
     user_id: int,
     session: Session,

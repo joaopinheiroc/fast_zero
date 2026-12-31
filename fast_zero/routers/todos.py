@@ -17,13 +17,13 @@ from fast_zero.schemas import (
 )
 from fast_zero.security import get_current_user
 
-router = APIRouter(prefix='/todos', tags=['todos'])
+router = APIRouter(prefix='/todos', tags=['Tarefas'])
 
 Session = Annotated[AsyncSession, Depends(get_session)]
 CurrentUser = Annotated[User, Depends(get_current_user)]
 
 
-@router.post('/', response_model=TodoPublic)
+@router.post('/', response_model=TodoPublic, summary='Criar tarefa')
 async def create_todo(
     todo: TodoSchema,
     user: CurrentUser,
@@ -42,7 +42,7 @@ async def create_todo(
     return db_todo
 
 
-@router.get('/', response_model=TodoList)
+@router.get('/', response_model=TodoList, summary='Listar tarefas')
 async def list_todos(
     user: CurrentUser,
     session: Session,
@@ -68,7 +68,9 @@ async def list_todos(
     return {'todos': todos.all()}
 
 
-@router.patch('/{todo_id}', response_model=TodoPublic)
+@router.patch(
+    '/{todo_id}', response_model=TodoPublic, summary='Atualizar tarefa'
+)
 async def patch_todo(
     todo_id: int, session: Session, user: CurrentUser, todo: TodoUpdate
 ):
@@ -91,7 +93,7 @@ async def patch_todo(
     return db_todo
 
 
-@router.delete('/{todo_id}', response_model=Message)
+@router.delete('/{todo_id}', response_model=Message, summary='Apagar tarefa')
 async def delete_todo(todo_id: int, session: Session, user: CurrentUser):
     todo = await session.scalar(
         select(Todo).where(Todo.user_id == user.id, Todo.id == todo_id)
