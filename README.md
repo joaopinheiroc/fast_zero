@@ -1,5 +1,7 @@
 # Fast Zero
 
+[![pipeline](https://github.com/joaopinheiroc/fast_zero/actions/workflows/pipeline.yml/badge.svg?branch=master)](https://github.com/joaopinheiroc/fast_zero/actions/workflows/pipeline.yml)
+
 API REST de lista de tarefas, com cadastro de usuários e autenticação JWT. Cada usuário gerencia apenas as próprias tarefas.
 
 **Demo:** https://fast-zero-api.onrender.com (a primeira resposta pode levar cerca de 1 minuto)
