@@ -111,7 +111,11 @@ O comando também roda o Ruff antes dos testes e gera o relatório de cobertura 
 
 - O refresh token é separado do access token, com tipo e validade próprios. No curso, o próprio access token é usado para gerar um novo.
 - O token identifica o usuário pelo `id`, e não pelo e-mail. Se um e-mail trocar de dono, tokens antigos não dão acesso à conta nova.
+- Ver a lista de usuários exige login, e cada usuário só vê o próprio e-mail. No curso, a lista é pública e mostra todos os e-mails.
+- A página inicial é uma documentação interativa feita com Scalar, no lugar do "Olá Mundo!".
 - As dependências são gerenciadas com uv, no lugar do Poetry.
+- O deploy é feito no Render, no lugar do Fly.io.
+- No Docker Compose, um healthcheck verifica se o PostgreSQL já aceita conexões, e só então a API inicia e aplica as migrações. No curso, a API não espera o banco ficar pronto, e as migrações podem falhar na primeira execução.
 
 ## Créditos e licença
 
